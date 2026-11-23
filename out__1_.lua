@@ -14565,21 +14565,29 @@ Main = (function()
 		env.listfiles = listfiles
 		env.loadfile = loadfile
 		env.saveinstance = saveinstance or (function()
-			--warn("No built-in saveinstance exists, using SynSaveInstance and wrapper...")
 			if game:GetService("RunService"):IsStudio() then return function() error("Cannot run in Roblox Studio!") end end
-			local Params = {
-				RepoURL = "https://raw.githubusercontent.com/luau/SynSaveInstance/main/",
-				SSI = "saveinstance",
+			local synsaveinstance
+			local urls = {
+				"https://raw.githubusercontent.com/luau/SynSaveInstance/refs/heads/main/saveinstance.luau",
+				"https://raw.githubusercontent.com/4e6anenk0/saveinst/main/saveinstance.luau",
 			}
-			local synsaveinstance = loadstring(oldgame:HttpGet(Params.RepoURL .. Params.SSI .. ".luau", true), Params.SSI)()
-		
+			for _, url in ipairs(urls) do
+				local ok, result = pcall(function()
+					return loadstring(oldgame:HttpGet(url, true), "saveinstance")()
+				end)
+				if ok and result then
+					synsaveinstance = result
+					break
+				end
+			end
+			if not synsaveinstance then
+				return function() warn("saveinstance not available: no working URL found") end
+			end
 			local function wrappedsaveinstance(obj, filepath, options)
 				options["FilePath"] = filepath
-				--options["ReadMe"] = false
 				options["Object"] = obj
 				return synsaveinstance(options)
 			end
-			
 			getgenv().saveinstance = wrappedsaveinstance
 			return wrappedsaveinstance
 		end)()
