@@ -16,11 +16,12 @@ jobs:
       - name: Extraer zip
         run: unzip clickhelper-mod.zip
 
-      - name: Arreglar mod.json y CMake
+      - name: Arreglar mod.json, CMake y código
         run: |
           jq '.geode="5.9.0" | .gd={"android":"2.2081"} | .version="v1.0.0"' clickhelper/mod.json > /tmp/mod.json
           mv /tmp/mod.json clickhelper/mod.json
           sed -i 's/CMAKE_CXX_STANDARD 20/CMAKE_CXX_STANDARD 23/' clickhelper/CMakeLists.txt
+          sed -i 's/cocos2d::CCScale9Sprite/cocos2d::extension::CCScale9Sprite/g; /CCCircleWave.hpp/d' clickhelper/src/main.cpp
 
       - name: Build para Android 64
         uses: geode-sdk/build-geode-mod@main
