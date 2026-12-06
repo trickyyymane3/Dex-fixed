@@ -15,16 +15,17 @@ jobs:
       - name: Extraer zip
         run: unzip clickhelper-mod.zip
 
-      - name: Setup Geode CLI
-        uses: geode-sdk/cli-action@v1
-
       - name: Build para Android 64
-        working-directory: clickhelper
-        run: geode build --platform android64
+        uses: geode-sdk/build-geode-mod@main
+        id: build
+        with:
+          target: Android64
+          build-config: Release
+          working-directory: clickhelper
 
       - name: Upload .geode
         uses: actions/upload-artifact@v4
         with:
           name: clickhelper-android
-          path: clickhelper/build/*.geode
+          path: ${{ steps.build.outputs.build-output }}
           if-no-files-found: error
