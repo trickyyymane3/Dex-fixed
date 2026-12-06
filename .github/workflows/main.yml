@@ -23,8 +23,7 @@ jobs:
           target: Android64
           build-config: Release
           path: clickhelper
-          # Solo si tu GD en Android es 2.2081 (Geode 5): quita el # de la linea de abajo
-          # sdk: v5.11.2
+          sdk: v5.11.2
 
       - name: Upload .geode
         uses: actions/upload-artifact@v4
@@ -32,3 +31,4 @@ jobs:
           name: clickhelper-android
           path: ${{ steps.build.outputs.build-output }}
           if-no-files-found: error
+          
