@@ -1,0 +1,30 @@
+name: Build Geode Mod (Android)
+
+on:
+  push:
+    branches: [ main ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Extraer zip
+        run: unzip clickhelper-mod.zip
+
+      - name: Setup Geode CLI
+        uses: geode-sdk/cli-action@v1
+
+      - name: Build para Android 64
+        working-directory: clickhelper
+        run: geode build --platform android64
+
+      - name: Upload .geode
+        uses: actions/upload-artifact@v4
+        with:
+          name: clickhelper-android
+          path: clickhelper/build/*.geode
+          if-no-files-found: error
